@@ -25,6 +25,37 @@ tech, storytelling, AI avatar channels…
 7. **Two variants:** warmer / rougher.
 8. **Selection checklist** and optional **validation:** send it your ElevenLabs previews and it measures them against the competitor and picks the best one.
 
+## What is it for?
+
+Finding the right narrator voice is one of the hardest parts of a faceless or AI-voiced channel. A voice that
+works keeps people watching; a generic one makes them leave. This skill takes a voice that is already
+proven in your niche, figures out **what makes it work** (pace, energy, pauses, intonation, warmth…) and gives you a
+ready-to-use recipe for **your own, original voice** with the same strengths, without copying anyone.
+
+## Using the output
+
+### In ElevenLabs (default format)
+
+1. In ElevenLabs, open **Voices → Create a Voice → Voice Design**.
+2. Paste the **Voice Description** into the voice description box.
+3. Paste the **Text to Preview** into the preview text box.
+4. Set **Guidance Scale** and **Loudness** to the values the skill gives you, then click **Generate**.
+5. Listen to the previews. Optionally download them and give them to Claude: it measures each one against the competitor and tells you which is closest to the target.
+6. Save the one you like with **Save Voice** and use it for your videos (Text to Speech, Studio, dubbing, API…).
+7. Not quite right? Try the two variants (warmer / rougher) the skill also writes.
+
+### In any other AI voice tool
+
+The output is not tied to ElevenLabs. The Voice Description is a plain-English, detailed description of a voice
+(age, gender, pitch, timbre, texture, pace, pauses, intonation, accent, energy, delivery style), so you can use it in
+**any AI tool that creates or steers a voice from a text description**, for example:
+
+- **Voice design / voice creation tools** that build a new voice from a prompt: paste the Voice Description as the voice prompt.
+- **Text-to-speech models that accept style or "instructions" text** (for example OpenAI's TTS instructions or Gemini's speech style prompts): paste the Voice Description as the style instruction and the Text to Preview (or your own script) as the text to read.
+- **Tools without a description field**: use the Voice Profile Card as a checklist to pick the closest stock voice, then tune speed, pitch and stability to match the measurements.
+
+If you work with a specific tool, just tell Claude its name (for example "write it for Hume" or "for OpenAI TTS") and it will adapt the format and length of the prompt to that tool.
+
 ## How does it "listen"?
 
 Claude cannot hear an audio file directly. YouTube Voice Designer gives it three ears:
