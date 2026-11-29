@@ -1,0 +1,8 @@
+.venv-demucs/
+__pycache__/
+*.pyc
+*.wav
+*.mp3
+*.m4a
+olcum*.json
+.env
