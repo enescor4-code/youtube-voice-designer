@@ -1,52 +1,64 @@
 # YouTube Voice Designer 🎙️
 
-**Rakip kanalın sesinden özgün AI sesi**
+**An original AI voice, built from a competitor channel's voice**
 
-**Rakip kanalın sesini dinleyen, ölçen ve ondan özgün bir AI ses promptu üreten Claude skill'i.**
+**A Claude skill that listens to a competitor's narrator, measures the voice and turns it into an original AI voice prompt.**
 
-Bir rakip YouTube videosunun linkini verirsiniz. Skill o videodaki sesi analiz eder:
-yaş, cinsiyet, perde, tını, doku, tempo, duraklamalar, tonlama, aksan, enerji. Ardından sesin
-**neden işe yaradığını** çıkarır ve bu başarılı özellikleri taşıyan ama birebir kopya olmayan,
-**özgün** bir ElevenLabs Voice Design promptu yazar.
+You give it a link to a competitor's YouTube video. The skill analyzes the voice in that video:
+age, gender, pitch, timbre, texture, pace, pauses, intonation, accent and energy. Then it works out
+**why the voice works** and writes an **original** ElevenLabs Voice Design prompt that carries those
+successful traits without being a one-to-one copy.
 
-Her nişte çalışır: belgesel, tarih, true crime, finans, meditasyon, motivasyon, çocuk, teknoloji,
-hikâye kanalları, AI avatar kanalları…
+It works in every niche: documentary, history, true crime, finance, meditation, motivation, kids,
+tech, storytelling, AI avatar channels…
 
 ---
 
-## Ne üretir?
+## What does it produce?
 
-1. **Ses Profili Kartı:** 14 boyutta detaylı ses analizi. Her satırda ölçüm ve sonuç birlikte verilir.
-2. **Başarı analizi:** korunacak özellikler (izlenmeyi taşıyanlar) ve değiştirilecek özellikler (sesi "o kişi" yapanlar).
-3. **Fark Tablosu:** rakip ses ile sizin sesiniz arasındaki bilinçli farklar.
-4. **Voice Description:** İngilizce, 700-950 karakter, ElevenLabs'a kopyala-yapıştır.
-5. **Text to Preview:** kanalınızın dilinde, sesi şekillendiren performans metni.
-6. **Ayarlar** (Guidance Scale, Loudness).
-7. **İki varyant:** daha sıcak / daha pürüzlü.
-8. **Seçim kontrol listesi** ve isteğe bağlı **doğrulama:** ElevenLabs önizlemelerini verirseniz rakiple ölçüp karşılaştırır.
+1. **Voice Profile Card:** a detailed voice analysis across 14 dimensions. Every row gives the measurement and the conclusion.
+2. **Success analysis:** traits to keep (the ones that carry the watch time) and traits to change (the ones that make the voice "that person").
+3. **Difference Table:** the deliberate differences between the competitor's voice and yours.
+4. **Voice Description:** in English, 700-950 characters, ready to paste into ElevenLabs.
+5. **Text to Preview:** a performance script in your channel's language that shapes the voice.
+6. **Settings** (Guidance Scale, Loudness).
+7. **Two variants:** warmer / rougher.
+8. **Selection checklist** and optional **validation:** send it your ElevenLabs previews and it measures them against the competitor and picks the best one.
 
-## Nasıl "dinliyor"?
+## How does it "listen"?
 
-Claude ses dosyasını doğrudan duyamaz. YouTube Voice Designer ona üç kulak verir:
+Claude cannot hear an audio file directly. YouTube Voice Designer gives it three ears:
 
-| Kulak | Nasıl | Gerekli mi? |
+| Ear | How | Required? |
 |---|---|---|
-| Akustik ölçüm | Praat/Parselmouth ile perde, pürüz, nefes, rezonans, tempo, duraklama, tonlama ölçümü | **Zorunlu** (ücretsiz, yerel) |
-| Transkript | Videonun altyazısı (yt-dlp) veya faster-whisper | Otomatik (altyazı yoksa opsiyonel whisper) |
-| Algısal dinleme | Gemini API sesi "kulakla" tarif eder. Anahtar yoksa tını ve yaş ölçümlerden çıkarılır | Opsiyonel |
+| Acoustic measurement | Praat/Parselmouth measures pitch, roughness, breathiness, resonance, pace, pauses and intonation | **Required** (free, runs locally) |
+| Transcript | The video's subtitles (yt-dlp) or faster-whisper | Automatic (optional whisper when there are no subtitles) |
+| Perceptual listening | The Gemini API describes the voice "by ear". Without a key, timbre and age are inferred from the measurements | Optional |
 
-Videoda **fon müziği** varsa skill bunu otomatik algılar ve (Demucs kuruluysa) sesi müzikten ayırıp öyle ölçer.
+If the video has **background music**, the skill detects it automatically and (when Demucs is installed) separates the voice from the music before measuring.
+
+The video can be in any language; the skill detects it on its own.
 
 ---
 
-## Kurulum
+## Installation
 
-**Gereken:** [Claude Code](https://claude.com/claude-code) (masaüstü uygulaması veya terminal), Python 3.10+, ffmpeg.
+**Requirements:** [Claude Code](https://claude.com/claude-code) (desktop app or terminal), Git, Python 3.10+, ffmpeg.
 
-1. Zip'i açın ve `youtube-voice-designer` klasörünü Claude skills klasörünüze koyun:
-   - **Windows:** `C:\Users\<kullanıcı>\.claude\skills\youtube-voice-designer`
-   - **macOS / Linux:** `~/.claude/skills/youtube-voice-designer`
-2. Klasörün içinde kurulum scriptini çalıştırın:
+1. Put the skill into your Claude skills folder.
+
+   **Windows (PowerShell):**
+   ```powershell
+   git clone https://github.com/enescor4-code/youtube-voice-designer "$HOME\.claude\skills\youtube-voice-designer"
+   ```
+   **macOS / Linux:**
+   ```bash
+   git clone https://github.com/enescor4-code/youtube-voice-designer ~/.claude/skills/youtube-voice-designer
+   ```
+   No Git? Download the ZIP from the green **Code** button and extract it so the folder ends up at
+   `~/.claude/skills/youtube-voice-designer` (Windows: `C:\Users\<you>\.claude\skills\youtube-voice-designer`).
+
+2. Run the installer inside that folder.
 
    **Windows (PowerShell):**
    ```powershell
@@ -57,106 +69,111 @@ Videoda **fon müziği** varsa skill bunu otomatik algılar ve (Demucs kuruluysa
    ```bash
    cd ~/.claude/skills/youtube-voice-designer && bash install.sh
    ```
-3. ffmpeg yoksa script nasıl kurulacağını söyler (Windows: `winget install Gyan.FFmpeg`, macOS: `brew install ffmpeg`).
-4. Claude Code'u yeniden başlatın.
+3. If ffmpeg is missing, the installer tells you how to get it (Windows: `winget install Gyan.FFmpeg`, macOS: `brew install ffmpeg`).
+4. Restart Claude Code.
 
-> İsterseniz kurulumu Claude'a da yaptırabilirsiniz: zip'i açtıktan sonra Claude Code'a "youtube-voice-designer skill'ini kur" demeniz yeterli.
+> You can also let Claude do the setup: just tell Claude Code "install the youtube-voice-designer skill from https://github.com/enescor4-code/youtube-voice-designer".
 
-### Opsiyonel eklentiler
+### Optional add-ons
 
-| Eklenti | Ne işe yarar | Kurulum | Boyut |
+| Add-on | What it does | Install | Size |
 |---|---|---|---|
-| **Demucs** | Fon müziği olan videolarda sesi müzikten ayırır. Ölçümler çok daha doğru olur | `install.ps1 -Demucs` / `install.sh --demucs` | ~0.8 GB |
-| **faster-whisper** | Altyazısı olmayan videolar ve yerel dosyalar için transkript | `install.ps1 -Whisper` / `install.sh --whisper` | ~0.5 GB (model ilk kullanımda iner) |
-| **Gemini API anahtarı** | Sesi yapay zekâ kulağıyla tarif eder (tını, aksan, yaş) | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden ücretsiz anahtar alıp `GEMINI_API_KEY` ortam değişkenine kaydedin | – |
+| **Demucs** | Separates the voice from background music, which makes the measurements much more accurate | `install.ps1 -Demucs` / `install.sh --demucs` | ~0.8 GB |
+| **faster-whisper** | Transcripts for videos without subtitles and for local files | `install.ps1 -Whisper` / `install.sh --whisper` | ~0.5 GB (the model downloads on first use) |
+| **Gemini API key** | Describes the voice with an AI ear (timbre, accent, age) | Get a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and store it in the `GEMINI_API_KEY` environment variable | – |
 
-Gemini anahtarı ayarlamak (Windows, kalıcı):
+Setting the Gemini key (Windows, permanent):
 ```powershell
-setx GEMINI_API_KEY "anahtarınız"
+setx GEMINI_API_KEY "your-key"
 ```
-Anahtarı asla sohbete yazmayın. Ayarladıktan sonra terminali ve Claude'u yeniden açın.
+Never paste the key into the chat. After setting it, reopen the terminal and Claude.
 
-Kontrol: `python scripts/check_setup.py`. Neyin kurulu olduğunu ve neyin eksik olduğunu gösterir.
+Check your setup with `python scripts/check_setup.py`. It shows what is installed and what is missing.
 
 ---
 
-## Kullanım
+## Usage
 
-Skill **soru sormadan** baştan sonuna çalışır. Bilmediği şeyleri (kanal dili, niş) rakiple aynı varsayar ve
-raporun başında yazar. Değiştirmek isterseniz sonradan söylemeniz yeterli.
+The skill runs from start to finish **without asking questions**. Anything it doesn't know (your channel's
+language, your niche) it assumes is the same as the competitor's and lists at the top of the report.
+If you want something different, just say so afterwards.
 
-Claude Code'da şöyle yazmanız yeterli:
+In Claude Code, simply write:
 
-> Bu videodaki sesi analiz et ve kanalım için buna benzer ama özgün bir ses promptu yaz: https://youtu.be/...
-> Kanalım: Türkçe tarih belgeseli, hedef kitle 25-45 yaş.
+> Analyze the voice in this video and write a similar but original voice prompt for my channel: https://youtu.be/...
+> My channel: history documentaries in English, audience aged 25-45.
 
-### Farklı dilde ses üretmek
+### Generating a voice in another language
 
-Linkten sonra hedef dili yazmanız yeterli. Rakip video hangi dilde olursa olsun, prompt ve okutulacak metin o dilde gelir:
+Write the target language after the link. Whatever language the competitor's video is in, the prompt and the script come in that language:
 
 ```
-/youtube-voice-designer https://youtu.be/... İspanyolca
-/youtube-voice-designer https://youtu.be/... Brezilya Portekizcesi
-/youtube-voice-designer https://youtu.be/... German, finans kanalı
+/youtube-voice-designer https://youtu.be/... Spanish
+/youtube-voice-designer https://youtu.be/... Brazilian Portuguese
+/youtube-voice-designer https://youtu.be/... German, finance channel
 /youtube-voice-designer https://youtu.be/... fr
 ```
 
-- Sesin karakteri (perde, tını, doku, tonlama, enerji, duraklamalar) rakipten alınır. **Dil, lehçe, hitap ve tempo**
-  hedef dile göre ayarlanır. Örneğin İspanyolca doğal olarak Türkçeden daha hızlı konuşulur, skill bunu hesaba katar.
-- Lehçe yazmazsanız varsayılan kullanılır (İspanyolca → Latin Amerika/Meksika, Portekizce → Brezilya, İngilizce → Amerikan).
-- Okutulacak metin çeviri değildir. O dilin ana dili konuşan bir YouTuber'ı gibi, o dilin doğal dolgu sözcükleriyle sıfırdan yazılır.
-- Dil yazmazsanız prompt rakibin dilinde gelir.
-- 15 dil hazır tabloda: Türkçe, İngilizce, İspanyolca, Portekizce, Almanca, Fransızca, İtalyanca, Arapça, Rusça, Hintçe,
-  Endonezce, Lehçe, Japonca, Korece, Çince. Diğer diller de aynı mantıkla desteklenir.
+- The character of the voice (pitch, timbre, texture, intonation, energy, pauses) comes from the competitor.
+  **Language, dialect, form of address and pace** are adapted to the target language. For example, Spanish is naturally
+  spoken faster than Turkish, and the skill takes that into account.
+- Language names work in English, in Turkish, in the language itself ("español", "Deutsch") or as codes (`es`, `pt-BR`).
+- If you don't name a dialect, the default is used (Spanish → Latin American/Mexican, Portuguese → Brazilian, English → American).
+- The script is not a translation. It is written from scratch like a native-speaking YouTuber would say it, with that language's natural filler words.
+- If you don't name a language, the prompt comes in the competitor's language.
+- 15 languages are in the built-in table: Turkish, English, Spanish, Portuguese, German, French, Italian, Arabic, Russian, Hindi,
+  Indonesian, Polish, Japanese, Korean, Chinese. Other languages are supported the same way.
 
-Daha iyi sonuç için:
-- 2-3 farklı rakip videosu verin, çünkü sesin sabit özellikleri ile o videoya özel performans ayrılır.
-- Kendi kanalınızın **dilini, nişini ve hedef kitlesini** söyleyin.
-- Bilinçli bir fark istiyorsanız belirtin: "biraz daha genç olsun", "kadın sesi olsun" gibi.
-- Önizlemeleri ürettikten sonra indirip Claude'a verin. Ölçerek en iyisini seçer.
+For better results:
+- Give 2-3 different videos from the competitor, so the voice's stable traits are separated from one video's performance.
+- Tell it your own channel's **language, niche and target audience**.
+- If you want a deliberate difference, say so: "a bit younger", "make it a female voice", and so on.
+- After generating the previews, download them and give them to Claude. It measures them and picks the best one.
+
+> The skill's analysis notes and report are written in Turkish by default; the prompt blocks you copy into ElevenLabs are in English and the target language.
 
 ---
 
-## Klasör yapısı
+## Folder structure
 
 ```
 youtube-voice-designer/
-├── SKILL.md                    Claude'un izlediği iş akışı
-├── README.md                   Bu dosya
-├── install.ps1 / install.sh    Kurulum
+├── SKILL.md                    Workflow Claude follows
+├── README.md                   This file
+├── install.ps1 / install.sh    Installers
 ├── scripts/
-│   ├── fetch_audio.py          Video → ses, analiz parçası, otomatik müzik ayırma
-│   ├── voice_analyze.py        Akustik ölçüm ve karşılaştırma (--compare)
-│   ├── get_transcript.py       Altyazı / whisper transkripti ve üslup istatistikleri
-│   ├── gemini_listen.py        Opsiyonel algısal dinleme (Gemini)
-│   ├── count_chars.py          Prompt karakter sayısı ve kural kontrolü
-│   ├── check_setup.py          Kurulum kontrolü
+│   ├── fetch_audio.py          Video → audio, analysis clip, automatic music separation
+│   ├── voice_analyze.py        Acoustic measurement and comparison (--compare)
+│   ├── get_transcript.py       Subtitle / whisper transcript and speaking-style stats
+│   ├── gemini_listen.py        Optional perceptual listening (Gemini)
+│   ├── count_chars.py          Prompt character count and rule check
+│   ├── check_setup.py          Setup check
 │   └── requirements.txt
 └── references/
-    ├── akustik-yorum.md        Ölçümlerin anlamı ve eşikler
-    ├── elevenlabs-prompt-kurallari.md
-    ├── ozgunlestirme.md        Kopya değil, özgün ses kuralları
-    ├── kanal-tipleri.md        15 niş için başarılı ses kalıpları
-    ├── diller.md               Hedef dil: lehçeler, tempo çevirisi, dolgu sözcükleri, hitap
-    └── dinleme-sorusu.md       Opsiyonel video izleme aracı sorusu
+    ├── akustik-yorum.md        What the measurements mean, thresholds
+    ├── elevenlabs-prompt-kurallari.md   ElevenLabs prompt rules
+    ├── ozgunlestirme.md        Rules for an original voice, not a copy
+    ├── kanal-tipleri.md        Successful voice patterns for 15 niches
+    ├── diller.md               Target language: dialects, pace conversion, fillers, forms of address
+    └── dinleme-sorusu.md       Optional video-watching tool question
 ```
 
 ---
 
-## Sorumlu kullanım
+## Responsible use
 
-- YouTube Voice Designer **ses klonlamaz**. Sadece betimleyici bir ses tarifi (Voice Design) yazar.
-  Promptlarda rakibin veya gerçek bir kişinin adı asla geçmez.
-- Rakibin metni kopyalanmaz. Sadece konuşma üslubu örnek alınır.
-- Gemini kullanırsanız analiz parçası (60-90 sn ses) Google'a gönderilir. Kullanmazsanız her şey bilgisayarınızda kalır.
-- İndirdiğiniz videoları yalnızca analiz için kullanın ve platformların kullanım koşullarına uyun.
+- YouTube Voice Designer **does not clone voices**. It only writes a descriptive voice recipe (Voice Design).
+  The competitor's name or any real person's name never appears in the prompts.
+- The competitor's script is not copied. Only the speaking style is used as a reference.
+- If you use Gemini, the analysis clip (60-90 s of audio) is sent to Google. Without it, everything stays on your computer.
+- Use downloaded videos for analysis only and follow the platforms' terms of service.
 
-## Sorun giderme
+## Troubleshooting
 
-| Sorun | Çözüm |
+| Problem | Fix |
 |---|---|
-| `ffmpeg bulunamadı` | ffmpeg'i kurun ve terminali yeniden açın |
-| YouTube indirme hatası | `python -m pip install -U yt-dlp` ile güncelleyin |
-| "yeterli sesli bölüm yok" | Videoda konuşma olan başka bir aralık seçin (`--segments`) |
-| Ölçümler tuhaf, müzik uyarısı var | Demucs'u kurun veya müziksiz bir bölüm seçin |
-| Gemini model hatası | `GEMINI_MODEL` ortam değişkenine güncel bir flash model adı yazın |
+| `ffmpeg not found` | Install ffmpeg and reopen the terminal |
+| YouTube download error | Update it with `python -m pip install -U yt-dlp` |
+| "not enough voiced segments" | Pick another time range in the video that has speech (`--segments`) |
+| Odd measurements, music warning | Install Demucs or pick a section without music |
+| Gemini model error | Set the `GEMINI_MODEL` environment variable to a current flash model name |
