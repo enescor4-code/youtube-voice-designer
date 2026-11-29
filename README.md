@@ -12,6 +12,21 @@ successful traits without being a one-to-one copy.
 It works in every niche: documentary, history, true crime, finance, meditation, motivation, kids,
 tech, storytelling, AI avatar channels…
 
+## ⚡ Quick start
+
+1. **Install** the skill (see [Installation](#installation)), then restart Claude Code.
+2. **Paste a competitor's YouTube link** into Claude Code:
+   ```
+   /youtube-voice-designer https://youtu.be/VIDEO_ID
+   ```
+3. **Want the voice in another language?** Add the language after the link:
+   ```
+   /youtube-voice-designer https://youtu.be/VIDEO_ID Spanish
+   ```
+4. **Copy the Voice Description and Text to Preview** it gives you into ElevenLabs Voice Design (or any other AI voice tool), see [Using the output](#using-the-output).
+
+That's it. The skill asks no questions; it analyzes the voice and gives you the prompt directly.
+
 ---
 
 ## What does it produce?
