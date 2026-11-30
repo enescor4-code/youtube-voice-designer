@@ -24,6 +24,10 @@ tech, storytelling, AI avatar channels…
    /youtube-voice-designer https://youtu.be/VIDEO_ID Spanish
    ```
 4. **Copy the Voice Description and Text to Preview** it gives you into ElevenLabs Voice Design (or any other AI voice tool), see [Using the output](#using-the-output).
+5. **Or let it make the voice for you:** add `generate` (or `üret`) at the end and it creates the previews in your own ElevenLabs account, measures them and picks the best one, see [Automatic generation](#automatic-generation-with-elevenlabs-optional):
+   ```
+   /youtube-voice-designer https://youtu.be/VIDEO_ID Spanish generate
+   ```
 
 That's it. The skill asks no questions; it analyzes the voice and gives you the prompt directly.
 
@@ -128,6 +132,7 @@ The video can be in any language; the skill detects it on its own.
 |---|---|---|---|
 | **Demucs** | Separates the voice from background music, which makes the measurements much more accurate | `install.ps1 -Demucs` / `install.sh --demucs` | ~0.8 GB |
 | **faster-whisper** | Transcripts for videos without subtitles and for local files | `install.ps1 -Whisper` / `install.sh --whisper` | ~0.5 GB (the model downloads on first use) |
+| **ElevenLabs API key** | Lets the skill generate the voice previews in your ElevenLabs account and pick the best one (`generate`) | `install.ps1 -ElevenLabs` / `install.sh --elevenlabs`, or just use `generate` once: a key window opens | – |
 | **Gemini API key** | Describes the voice with an AI ear (timbre, accent, age) | Get a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and store it in the `GEMINI_API_KEY` environment variable | – |
 
 Setting the Gemini key (Windows, permanent):
@@ -150,6 +155,32 @@ In Claude Code, simply write:
 
 > Analyze the voice in this video and write a similar but original voice prompt for my channel: https://youtu.be/...
 > My channel: history documentaries in English, audience aged 25-45.
+
+### Automatic generation with ElevenLabs (optional)
+
+Add `generate` (or `üret`, `genera`, `erstellen`…) at the end of the command:
+
+```
+/youtube-voice-designer https://youtu.be/... generate
+/youtube-voice-designer https://youtu.be/... Spanish generate
+```
+
+The skill then writes the prompt **and** creates 3 previews in your ElevenLabs account, measures each one against the
+competitor, recommends the best one and saves the mp3 files in your working folder. Say `save` (or "save number 2")
+and it adds that voice to your ElevenLabs voice library.
+
+**Your API key never goes into the chat.**
+1. Get a key at **elevenlabs.io → Developers → API Keys → Create API Key**. You can limit it to voice features and set a credit limit.
+2. The first time you use `generate`, a small separate window opens on your screen. Paste the key there.
+   The key is hidden while typing, is never shown to Claude and is stored only on your computer
+   (`~/.config/youtube-voice-designer/keys.env`). You are not asked again.
+   You can also do this ahead of time with `install.ps1 -ElevenLabs` / `install.sh --elevenlabs`.
+3. To remove the key: `python scripts/set_api_key.py --remove`.
+
+Notes:
+- Generating uses **your ElevenLabs credits**. Without the word `generate`, the skill never calls the API.
+- One request = 3 previews. If none is on target, the skill fixes the prompt and tries **once** more, then stops.
+- Never paste your key into the chat. If you did, delete it in ElevenLabs and create a new one.
 
 ### Generating a voice in another language
 
@@ -198,6 +229,8 @@ youtube-voice-designer/
 │   ├── get_transcript.py       Subtitle / whisper transcript and speaking-style stats
 │   ├── gemini_listen.py        Optional perceptual listening (Gemini)
 │   ├── count_chars.py          Prompt character count and rule check
+│   ├── elevenlabs_generate.py  Optional: generate previews / save voice via the ElevenLabs API
+│   ├── set_api_key.py          Optional: asks for the ElevenLabs key in a separate hidden window
 │   ├── check_setup.py          Setup check
 │   └── requirements.txt
 └── references/
@@ -216,7 +249,7 @@ youtube-voice-designer/
 - YouTube Voice Designer **does not clone voices**. It only writes a descriptive voice recipe (Voice Design).
   The competitor's name or any real person's name never appears in the prompts.
 - The competitor's script is not copied. Only the speaking style is used as a reference.
-- If you use Gemini, the analysis clip (60-90 s of audio) is sent to Google. Without it, everything stays on your computer.
+- If you use Gemini, the analysis clip (60-90 s of audio) is sent to Google. With `generate`, the voice description and preview text are sent to ElevenLabs. Otherwise everything stays on your computer.
 - Use downloaded videos for analysis only and follow the platforms' terms of service.
 
 ## License
@@ -231,4 +264,6 @@ youtube-voice-designer/
 | YouTube download error | Update it with `python -m pip install -U yt-dlp` |
 | "not enough voiced segments" | Pick another time range in the video that has speech (`--segments`) |
 | Odd measurements, music warning | Install Demucs or pick a section without music |
+| `generate` says the key is invalid | Run `install.ps1 -ElevenLabs` (or `install.sh --elevenlabs`) and paste a new key |
+| `generate` says credits are low | Top up or upgrade your ElevenLabs plan, or copy the prompt in by hand |
 | Gemini model error | Set the `GEMINI_MODEL` environment variable to a current flash model name |

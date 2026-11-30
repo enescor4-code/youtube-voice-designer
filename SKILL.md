@@ -1,6 +1,6 @@
 ---
 name: youtube-voice-designer
-description: YouTube Voice Designer. Rakip YouTube kanalının videosundaki sesi DİNLER ve ÖLÇER (yaş, cinsiyet, perde, tını, doku, tempo, duraklama, tonlama, aksan, enerji), başarılı özelliklerini çıkarır ve onları taşıyan ama birebir kopya olmayan, özgün bir yapay zeka ses promptu yazar (varsayılan ElevenLabs Voice Design v3; Voice Description + Text to Preview + ayarlar + 2 varyant + seçim listesi). Linkten sonra bir dil yazılırsa (örn. "<link> İspanyolca", "<link> German") prompt ve okutulacak metni o hedef dilde üretir; rakip hangi dilde olursa olsun çalışır. Kullanıcı bir rakip video linki/dosyası verip "bu sesi analiz et", "buna benzer ses", "kanalım için ses promptu", "ElevenLabs ses tasarımı", "voice design prompt", "rakibin sesi gibi ama özgün" dediğinde mutlaka kullan. Kullanıcı "skill" demese de, bir videonun anlatıcı sesine benzeyen AI ses oluşturmak istediğinde kullan. Her nişte çalışır (belgesel, true crime, finans, tarih, meditasyon, motivasyon, çocuk, teknoloji, hikâye, AI avatar konuşan kafa vb.).
+description: YouTube Voice Designer. Rakip YouTube kanalının videosundaki sesi DİNLER ve ÖLÇER (yaş, cinsiyet, perde, tını, doku, tempo, duraklama, tonlama, aksan, enerji), başarılı özelliklerini çıkarır ve onları taşıyan ama birebir kopya olmayan, özgün bir yapay zeka ses promptu yazar (varsayılan ElevenLabs Voice Design v3; Voice Description + Text to Preview + ayarlar + 2 varyant + seçim listesi). Linkten sonra bir dil yazılırsa (örn. "<link> İspanyolca", "<link> German") prompt ve okutulacak metni o hedef dilde üretir; rakip hangi dilde olursa olsun çalışır. Sona "üret" yazılırsa (örn. "<link> Spanish üret") sesi kullanıcının ElevenLabs hesabında API ile kendisi üretir, ölçer ve en iyisini seçer; API anahtarı sohbette değil ayrı bir pencerede alınır. Kullanıcı bir rakip video linki/dosyası verip "bu sesi analiz et", "buna benzer ses", "kanalım için ses promptu", "ElevenLabs ses tasarımı", "voice design prompt", "rakibin sesi gibi ama özgün" dediğinde mutlaka kullan. Kullanıcı "skill" demese de, bir videonun anlatıcı sesine benzeyen AI ses oluşturmak istediğinde kullan. Her nişte çalışır (belgesel, true crime, finans, tarih, meditasyon, motivasyon, çocuk, teknoloji, hikâye, AI avatar konuşan kafa vb.).
 ---
 
 # YouTube Voice Designer: Rakip Ses Analizi → Özgün AI Ses Promptu
@@ -55,6 +55,9 @@ Python: Windows'ta `python` (olmazsa `py`), macOS/Linux'ta `python3`.
 4. **Hedef TTS:** varsayılan ElevenLabs Voice Design v3. Başka bir araç adı geçerse o aracın formatına uyarla
    (`references/elevenlabs-prompt-kurallari.md` sonundaki not).
 5. **Bilinçli sapmalar:** "Daha genç olsun", "kadın olsun" gibi istekler varsa özgünleştirme kurallarından önce gelir.
+6. **OTOMATİK ÜRETİM ("üret"):** Kullanıcı linkten/dilden sonra **"üret"** veya herhangi bir dilde karşılığını
+   ("generate", "oluştur", "genera", "erstellen", "gerar", "générer"…) yazdıysa, prompt bittikten sonra sesi ElevenLabs
+   API ile kendin üret, ölç ve seç (adım 8b). Bu kelime yoksa **asla** API çağırma, kredi harcama.
 
 Kurulum kontrolü: `python $S/scripts/check_setup.py`. Sadece **zorunlu** bir eksik varsa
 `$S/install.ps1` (Windows) veya `$S/install.sh` (macOS/Linux) çalıştırıp devam et. Opsiyoneller için hiçbir şey yapma.
@@ -211,6 +214,37 @@ bir Markdown dosyasına da yaz. Kullanıcı sonradan promptu tekrar bulabilsin.
 - Doğrulama (adım 9) yapıldığında sonucu ve varsa düzeltilmiş Voice Description'ı aynı dosyanın sonuna
   "Doğrulama" başlığıyla **ekle**.
 
+## 8b. Otomatik üretim: ElevenLabs API (sadece kullanıcı "üret" dediyse)
+
+Kullanıcının kendi ElevenLabs hesabıyla, kendi kredisini harcayarak önizleme üretir. **Anahtarı sohbette ASLA isteme,
+kullanıcı sohbete yazsa bile kullanma** (yazdıysa: "Anahtarınız sohbet kaydına girdi; ElevenLabs'tan silip yenisini
+oluşturmanızı öneririm" de ve aşağıdaki pencere yoluyla yenisini al).
+
+1. Anahtar var mı: `python $S/scripts/elevenlabs_generate.py --check` → `VAR | plan | kalan karakter` veya `YOK`.
+2. **YOK ise** kullanıcıya tek cümle yaz: "ElevenLabs API anahtarınız için ekranda küçük bir pencere açılıyor; anahtarı
+   oraya yapıştırın (elevenlabs.io → Developers → API Keys). Anahtar sohbete yazılmaz ve sadece bu bilgisayarda saklanır."
+   Sonra `python $S/scripts/set_api_key.py` çalıştır (kullanıcı pencereyi kapatana kadar bekler; zaman aşımını uzun tut,
+   en az 5 dk). Çıktı sadece `KAYDEDILDI` / `GECERSIZ` / `IPTAL` olur, anahtarı hiçbir zaman göstermez.
+   - `KAYDEDILDI` → devam et.
+   - `IPTAL` veya `GECERSIZ` → bir kez daha dene. Yine olmazsa üretimi atla, raporu normal teslim et ve sonda tek satırla
+     "Otomatik üretim için anahtar girilmedi; ElevenLabs'ta elle üretebilirsiniz" de.
+   - Bu pencere "soru sorma" kuralına aykırı değildir: kullanıcı "üret" diyerek bunu istemiştir.
+3. Ana Voice Description ve Text to Preview'u dosyalara yaz (zaten count_chars için yazdın) ve üret:
+   `python $S/scripts/elevenlabs_generate.py --desc voice.txt --text preview.txt --out <çalışma>/onizleme`
+   → `onizleme_1.mp3 … onizleme_3.mp3` + `onizlemeler.json` (generated_voice_id'ler). Varsayılan model `eleven_ttv_v3`.
+   Guidance/Loudness'ı API'ye gönderme (API ölçeği arayüzdeki yüzdeyle aynı değil); varsayılanlar kullanılır.
+   **Sadece ana tarifi üret** (1 istek). Varyant A/B'yi sadece kullanıcı ayrıca isterse üret, çünkü her istek kredi harcar.
+4. Hemen adım 9'daki karşılaştırmayı bu 3 dosyayla yap (`--compare`, gerekiyorsa `--diller`). Kullanıcıya önizleme
+   göndermesini söyleme, zaten sende.
+5. Raporun sonuna **"Üretilen sesler"** bölümü ekle: kısa karşılaştırma tablosu, **önerilen önizleme** ve dosyaların yolu.
+   Hiçbiri hedefte değilse adım 9.3'teki gibi tarifi düzelt ve **bir kez** yeniden üret (toplam en fazla 2 istek), sonra dur.
+6. **Hesaba kaydetme otomatik değildir.** Sonda tek cümle: "Beğendiğiniz önizlemeyi ElevenLabs ses kütüphanenize
+   kaydetmemi isterseniz 'kaydet' (veya '2 numarayı kaydet') yazın." Kullanıcı isterse:
+   `python $S/scripts/elevenlabs_generate.py --save <generated_voice_id> --name "<kısa özgün ad>" --desc voice.txt`
+   Ad: nişe uygun, gerçek kişi veya rakip adı içermeyen kısa bir ad (örn. "Calm History Narrator").
+7. Hata olursa (kredi bitti, anahtar yetkisiz, ağ yok) raporu yine eksiksiz teslim et ve hatayı tek cümleyle söyle.
+- Raporu kaydederken (rapor-….md) "Üretilen sesler" bölümünü ve dosya yollarını da ekle. Anahtarı asla rapora yazma.
+
 ## 9. Doğrulama döngüsü (kullanıcı önizleme ürettikten sonra)
 
 Bu adım **isteğe bağlıdır** ve kullanıcı komut çalıştırmaz, her şeyi sen yaparsın.
@@ -218,6 +252,10 @@ Bu adım **isteğe bağlıdır** ve kullanıcı komut çalıştırmaz, her şeyi
 **Prompt teslim edilirken:** Raporun en sonuna komut değil, sadece şu tek cümleyi yaz (rapor diline çevir):
 > "ElevenLabs'ın ürettiği önizlemeleri indirip buraya gönderirseniz, hangisinin rakibin başarılı özelliklerini
 > taşıyıp özgün kaldığını ölçerek söylerim."
+
+Kullanıcı "üret" demediyse bunun hemen altına tek satır daha ekle (rapor dilinde):
+> "İsterseniz komutun sonuna **üret** yazın; sesi ElevenLabs hesabınızda kendim üretip ölçer ve en iyisini seçerim."
+"üret" ile otomatik üretim yapıldıysa bu iki cümle yerine adım 8b'deki "Üretilen sesler" bölümü ve "kaydet" cümlesi gelir.
 
 **Kullanıcı önizleme dosyalarını gönderdiğinde** (mp3/wav, 1 veya daha fazla):
 1. Rakibin ölçüm dosyasını bul (`<çalışma>/rakip1/olcum.json` veya birden fazla video için `ortak.json`).
