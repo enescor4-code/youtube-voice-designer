@@ -172,7 +172,7 @@ How it works:
    If you are not signed in, it asks you to sign in there; it never types your password.
 2. It pastes the Voice Description and the Text to Preview, clicks **Generate voice** and waits for **Voice 1, 2 and 3**.
 3. You listen to the three voices. The skill gives you a short checklist of what to listen for (based on what made the competitor's voice work).
-4. Say `save 2` (or `kaydet 2`) and it saves that voice to your ElevenLabs library. Say `again` (or `yeniden`) and it adjusts the prompt and generates **once** more.
+4. Say `save 2` (or `kaydet 2`) and it saves that voice to your ElevenLabs library (you'll find it under **Voices → My Voices**). Keep the browser tab open until then: closing it loses the generated voices. Say `again` (or `yeniden`) and it adjusts the prompt and generates **once** more.
 
 Notes:
 - Needs Claude with a browser tool (Claude desktop app or Claude in Chrome). Without one, just paste the prompt into Voice Design by hand.

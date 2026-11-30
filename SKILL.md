@@ -228,10 +228,12 @@ bunu istemiştir; ayrıca onay sorma.
    sayfa önce boş görünebilir). Giriş sayfası gelirse kullanıcıya tek cümle: "Tarayıcıda ElevenLabs'a giriş yapın, sonra
    'tamam' yazın." Şifre veya kod **asla** sen girme. Giriş sonrası aynı adresi tekrar aç.
 2. **Voice Design** penceresinde (sayfa düzeni değişebilir, öğeleri koordinatla değil **etiketle** bul: `find` / `read_page`):
-   - **Show Settings** kapalıysa aç.
-   - **Generate Preview Text** anahtarı açıksa **kapat**; altında **Preview Text** kutusu belirir.
-   - **Prompt** kutusuna (placeholder "e.g. old British man…") ana **Voice Description**'ı yaz.
-   - **Preview Text** kutusuna **Text to Preview**'u yaz.
+   - **Prompt** kutusu (placeholder "e.g. old British man…") hazır bir örnek metinle dolu gelebilir: önce kutuya tıkla,
+     **ctrl+a** ve **Delete** ile tamamen temizle, sonra ana **Voice Description**'ı yaz. Yazdıktan sonra kutuda yalnız
+     senin metnin olduğunu ekran görüntüsüyle doğrula.
+   - Sağ panel kapalıysa **Settings** (veya **Show Settings**) düğmesiyle aç.
+   - **Generate Preview Text** anahtarı açıksa **kapat**; Prompt'un altında **Preview Text** kutusu belirir.
+   - **Preview Text** kutusunu da aynı şekilde temizleyip **Text to Preview**'u yaz.
    - Guidance Scale'e dokunma (varsayılan).
 3. **Generate voice** düğmesinin yanında harcanacak kredi yazar (Text to Preview uzunluğu kadar, ~750-1000). Bas ve
    **Voice 1 / Voice 2 / Voice 3** çıkana kadar bekle (genelde 20-40 sn; "Generating voice…" sürdükçe 10 sn'lik
@@ -243,13 +245,17 @@ bunu istemiştir; ayrıca onay sorma.
    - Dinlerken nelere dikkat edeceğini, Ses Profili Kartı'ndaki KORU eksenlerinden 3-4 maddelik bir kontrol listesi olarak ver
      (örn. "cümle sonları düşüyor mu", "tempo acele etmeden ölçülü mü", "fazla tiyatral değil mi").
    - "Beğendiğinizin numarasını yazın (örn. 'kaydet 2'), sesinizi ElevenLabs hesabınıza kaydedeyim. Hiçbiri olmadıysa
-     'yeniden' yazın, tarifi düzeltip bir kez daha üreteyim."
+     'yeniden' yazın, tarifi düzeltip bir kez daha üreteyim. Kaydedene kadar tarayıcı sekmesini kapatmayın; kapanırsa
+     üretilen sesler kaybolur."
    - Ölçerek seçim istenirse: önizlemeyi Voice Design'da kaydetmesi ve kütüphanedeki örnek sesini indirip göndermesi
      gerekir; bunu sadece kullanıcı sorarsa anlat.
-5. **"kaydet N"** gelirse: tarayıcıda Voice N'yi seç, **Select voice**'a bas, açılan formda ses adına nişe uygun, gerçek kişi
-   veya rakip adı içermeyen kısa bir ad yaz (örn. "Calm History Narrator"), açıklama alanı varsa Voice Description'ın
-   ilk cümlesini yaz ve kaydet. Sonra "Ses ElevenLabs'ta 'Ad' adıyla kaydedildi" de. Ücretsiz planda özel ses sınırı
-   dolmuşsa siteye ne dediğini aynen aktar.
+5. **"kaydet N"** gelirse: tarayıcıda **Voice N** düğmesine bas (seçili olduğunu doğrula), sonra **Select voice**'a bas.
+   Açılan formda:
+   - **Name**: nişe uygun, gerçek kişi veya rakip adı içermeyen kısa bir ad (örn. "Calm History Narrator").
+   - **Label / Value** (Language) ve **Description** site tarafından önceden doldurulur; dokunma.
+   - **Save voice**'a bas. "Try out your new voice" ekranı çıkarsa kayıt tamamdır.
+   Sonra "Ses ElevenLabs'ta 'Ad' adıyla kaydedildi; **Voices → My Voices** altında bulabilirsiniz" de. Ücretsiz planda
+   özel ses sınırı (3) dolmuşsa siteye ne dediğini aynen aktar.
 6. **"yeniden"** gelirse: kullanıcının yorumuna göre tarifte 1-2 kelimeyi değiştir, aynı adımlarla **bir kez** daha üret,
    sonra dur. Her üretim kredi harcar; kullanıcı istemeden üçüncü kez üretme.
 - Sayfa beklenmedik görünürse (düğme bulunamadı, tasarım değişti) bir kez yeniden yükle; yine olmazsa üretimi bırak,
