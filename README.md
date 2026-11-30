@@ -24,7 +24,7 @@ tech, storytelling, AI avatar channels…
    /youtube-voice-designer https://youtu.be/VIDEO_ID Spanish
    ```
 4. **Copy the Voice Description and Text to Preview** it gives you into ElevenLabs Voice Design (or any other AI voice tool), see [Using the output](#using-the-output).
-5. **Or let it make the voice for you:** add `generate` (or `üret`) at the end and it creates the previews in your own ElevenLabs account (via the API on paid plans, or via the ElevenLabs website in Claude's browser on the free plan), see [Automatic generation](#automatic-generation-with-elevenlabs-optional):
+5. **Or let it make the voice for you:** add `generate` (or `üret`) at the end and it creates the previews in your own ElevenLabs account (it uses the ElevenLabs website in Claude's browser, works on the free plan), see [Automatic generation](#automatic-generation-with-elevenlabs-optional):
    ```
    /youtube-voice-designer https://youtu.be/VIDEO_ID Spanish generate
    ```
@@ -132,7 +132,6 @@ The video can be in any language; the skill detects it on its own.
 |---|---|---|---|
 | **Demucs** | Separates the voice from background music, which makes the measurements much more accurate | `install.ps1 -Demucs` / `install.sh --demucs` | ~0.8 GB |
 | **faster-whisper** | Transcripts for videos without subtitles and for local files | `install.ps1 -Whisper` / `install.sh --whisper` | ~0.5 GB (the model downloads on first use) |
-| **ElevenLabs API key** (paid plan) | Lets the skill generate the voice previews in your ElevenLabs account and pick the best one (`generate`) | `install.ps1 -ElevenLabs` / `install.sh --elevenlabs`, or just use `generate` once: a key window opens | – |
 | **Gemini API key** | Describes the voice with an AI ear (timbre, accent, age) | Get a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and store it in the `GEMINI_API_KEY` environment variable | – |
 
 Setting the Gemini key (Windows, permanent):
@@ -165,33 +164,24 @@ Add `generate` (or `üret`, `genera`, `erstellen`…) at the end of the command:
 /youtube-voice-designer https://youtu.be/... Spanish generate
 ```
 
-The skill then writes the prompt **and** creates 3 previews in your own ElevenLabs account. It works in one of two ways:
+The skill then writes the prompt **and** creates the voice for you on the ElevenLabs website, in your own account.
+No API key and no paid plan needed; it works on the free plan.
 
-| | **API mode** | **Browser mode** |
-|---|---|---|
-| When | You saved an API key **and** have a paid ElevenLabs plan (Starter+) | No API key, or free plan |
-| How | Calls the ElevenLabs API directly | Opens ElevenLabs Voice Design in Claude's browser (built-in browser pane or Claude in Chrome), fills in the prompt and preview text and clicks Generate for you |
-| Needs | API key (see below) | Claude with a browser tool, and you signed in to ElevenLabs in that browser |
-| Picks the best preview | ✅ downloads all 3, measures them against the competitor and recommends one | ❌ the site doesn't give the audio files, so you listen to Voice 1-3 yourself (the skill gives you a short listening checklist) |
-| Save to your library | say `save 2` | say `save 2` |
-
-Both modes spend **your ElevenLabs credits** (about one credit per preview-text character, ~750-1000 per generation).
-
-> ⚠️ Browser mode drives the ElevenLabs website automatically. ElevenLabs' terms of service may restrict automated use of their site; use it at your own risk. API mode is the officially supported way.
-
-**API mode setup. Your API key never goes into the chat.**
-1. Get a key at **elevenlabs.io → Developers → API Keys → Create API Key**. Turn on only these permissions: **Voice Generation: Access**, **Voices: Write** and **User: Read**. You can also set a credit limit. Copy the key that starts with `sk_`: it is shown only once, when the key is created.
-2. The first time you use `generate`, a small separate window opens on your screen. Paste the key there.
-   The key is hidden while typing, is never shown to Claude and is stored only on your computer
-   (`~/.config/youtube-voice-designer/keys.env`). You are not asked again.
-   You can also do this ahead of time with `install.ps1 -ElevenLabs` / `install.sh --elevenlabs`.
-3. To remove the key: `python scripts/set_api_key.py --remove`.
+How it works:
+1. Claude opens **ElevenLabs → Voice Design** in its browser (the built-in browser pane of the Claude desktop app, or Claude in Chrome).
+   If you are not signed in, it asks you to sign in there; it never types your password.
+2. It pastes the Voice Description and the Text to Preview, clicks **Generate voice** and waits for **Voice 1, 2 and 3**.
+3. You listen to the three voices. The skill gives you a short checklist of what to listen for (based on what made the competitor's voice work).
+4. Say `save 2` (or `kaydet 2`) and it saves that voice to your ElevenLabs library. Say `again` (or `yeniden`) and it adjusts the prompt and generates **once** more.
 
 Notes:
-- **API mode requires a paid ElevenLabs plan** (Starter or higher): ElevenLabs does not allow creating voices through the API on the free plan. On the free plan the skill switches to browser mode (if Claude has a browser) or you paste the prompt into Voice Design by hand.
-- Without the word `generate`, the skill never calls the API or touches the ElevenLabs website.
-- One request = 3 previews. If none is on target, the skill fixes the prompt and tries **once** more, then stops.
-- Never paste your key into the chat. If you did, delete it in ElevenLabs and create a new one.
+- Needs Claude with a browser tool (Claude desktop app or Claude in Chrome). Without one, just paste the prompt into Voice Design by hand.
+- It spends **your ElevenLabs credits**: about one credit per preview-text character, ~750-1000 per generation.
+- The ElevenLabs website doesn't give the preview audio as files, so in this mode the skill can't measure the three voices; you pick by ear.
+  (You can still download a voice yourself and send it to Claude to have it measured against the competitor.)
+- Without the word `generate`, the skill never touches the ElevenLabs website.
+
+> ⚠️ This drives the ElevenLabs website automatically. ElevenLabs' terms of service may restrict automated use of their site; use it at your own risk.
 
 ### Generating a voice in another language
 
@@ -240,8 +230,6 @@ youtube-voice-designer/
 │   ├── get_transcript.py       Subtitle / whisper transcript and speaking-style stats
 │   ├── gemini_listen.py        Optional perceptual listening (Gemini)
 │   ├── count_chars.py          Prompt character count and rule check
-│   ├── elevenlabs_generate.py  Optional: generate previews / save voice via the ElevenLabs API
-│   ├── set_api_key.py          Optional: asks for the ElevenLabs key in a separate hidden window
 │   ├── check_setup.py          Setup check
 │   └── requirements.txt
 └── references/
@@ -275,6 +263,6 @@ youtube-voice-designer/
 | YouTube download error | Update it with `python -m pip install -U yt-dlp` |
 | "not enough voiced segments" | Pick another time range in the video that has speech (`--segments`) |
 | Odd measurements, music warning | Install Demucs or pick a section without music |
-| `generate` says the key is invalid | Run `install.ps1 -ElevenLabs` (or `install.sh --elevenlabs`) and paste a new key |
-| `generate` says credits are low | Top up or upgrade your ElevenLabs plan, or copy the prompt in by hand |
+| `generate` says credits are low | Wait for your monthly credits, upgrade your ElevenLabs plan, or copy the prompt in by hand |
+| `generate` can't find the buttons | ElevenLabs may have changed its page; paste the prompt into Voice Design by hand |
 | Gemini model error | Set the `GEMINI_MODEL` environment variable to a current flash model name |

@@ -22,9 +22,6 @@ dm = any(p.exists() for p in dv) or importlib.util.find_spec("demucs") is not No
 print(f"  [{'OK' if dm else '--'}] demucs: müzikli videolarda otomatik ses ayırma ({inst} -Demucs / --demucs)")
 gk = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
 print(f"  [{'OK' if gk else '--'}] GEMINI_API_KEY: algısal dinleme (yoksa tını ve yaş ölçümlerden çıkarılır)")
-kf = Path.home() / ".config" / "youtube-voice-designer" / "keys.env"
-ek = bool(os.environ.get("ELEVENLABS_API_KEY")) or (kf.exists() and "ELEVENLABS_API_KEY=" in kf.read_text(encoding="utf-8"))
-print(f"  [{'OK' if ek else '--'}] ElevenLabs API anahtarı: 'üret' ile sesi otomatik üretip seçme ({inst} -ElevenLabs / --elevenlabs)")
 fw = importlib.util.find_spec("faster_whisper") is not None
 print(f"  [{'OK' if fw else '--'}] faster-whisper: altyazısı olmayan videolar için transkript ({inst} -Whisper / --whisper)")
 print("\nHazır." if ok else f"\nZorunlu eksikler var: {root / inst} çalıştır.")

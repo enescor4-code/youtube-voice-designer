@@ -2,8 +2,7 @@
 #   .\install.ps1            -> zorunlu paketler
 #   .\install.ps1 -Demucs    -> + muzik ayirma (~0.8 GB, opsiyonel)
 #   .\install.ps1 -Whisper   -> + yerel transkript (faster-whisper, opsiyonel)
-#   .\install.ps1 -ElevenLabs -> ElevenLabs API anahtarini ayri, gizli bir pencerede girer (opsiyonel)
-param([switch]$Demucs, [switch]$Whisper, [switch]$ElevenLabs)
+param([switch]$Demucs, [switch]$Whisper)
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $py = (Get-Command python -ErrorAction SilentlyContinue).Source
@@ -22,5 +21,4 @@ if ($Demucs) {
   & "$v\Scripts\python.exe" -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
   & "$v\Scripts\python.exe" -m pip install demucs soundfile
 }
-if ($ElevenLabs) { & $py "$here\scripts\set_api_key.py" }
 & $py "$here\scripts\check_setup.py"
