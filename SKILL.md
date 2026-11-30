@@ -84,7 +84,7 @@ python $S/scripts/fetch_audio.py "<link veya dosya>" --out <çalışma>/rakip1
 ```
 python $S/scripts/voice_analyze.py <çalışma>/rakip1/clip.wav --json <çalışma>/rakip1/olcum.json
 ```
-Çıktı: ham ölçümler + Türkçe kaba yorum etiketleri + güvenilirlik uyarıları.
+Çıktı: ham ölçümler + Türkçe kaba yorum etiketleri (raporda rapor diline çevir) + güvenilirlik uyarıları.
 Birden fazla video için: `voice_analyze.py a.wav b.wav --json ortak.json`. Ortalamayı ve videolar arası farkı verir.
 Sayıların ne anlama geldiği ve eşikler `references/akustik-yorum.md` dosyasında. **Yorumlamadan önce oku.**
 
@@ -93,6 +93,18 @@ Kurallar:
 - `uyarilar` listesinde müzik veya gürültü şüphesi varsa HNR, jitter ve spektral yorumları zayıf kabul et.
 - `tts_sinyalleri` rakibin muhtemelen hazır bir AI ses kullandığını gösterebilir. Bu iyi haber:
   aynı aileden bir ses Voice Design ile kolayca tutturulur.
+
+**Çoklu konuşmacı (podcast, röportaj, diyalog, konuk):** `uyarilar` içinde **"ÇOKLU KONUŞMACI şüphesi"** varsa ölçüm
+iki sesin karışımıdır, o haliyle kullanma. Soru sormadan şunu yap:
+1. `python $S/scripts/voice_analyze.py <çalışma>/rakip1/full.wav --konusmaci` → `baskin_araliklar` (tam video zamanıyla)
+   ve iki sesin perdesini verir.
+2. Hangi sesin "kanalın sesi" olduğuna karar ver: varsayılan **baskın ses** (en çok konuşan). Transkript veya başlık
+   açıkça başkasını gösteriyorsa (örn. sunucu değil konuk analiz edilmek isteniyorsa) onu seç ve aralıkları ters al.
+3. `fetch_audio.py ... --segments "<baskin_araliklar>" --out <çalışma>/rakip1b` ile yeniden kes ve adım 2'yi tekrarla.
+4. Raporun "Varsayımlar" satırına yaz: "Videoda 2 konuşmacı var (~X Hz ve ~Y Hz); baskın olan analiz edildi."
+- Kontrol perdeye dayanır: perdeleri çok yakın iki kişiyi (örn. iki bas erkek ses) ayıramaz. Transkriptte diyalog
+  (karşılıklı soru-cevap, "konuğumuz", isimle hitap) görüyorsan uyarı olmasa da bunu raporda belirt.
+- Müzik varken bu kontrol güvenilmez, uyarı vermez. Demucs ile ayrılmış seste tekrar çalışır.
 
 ## 3. Dinle (Kulak B, sadece anahtar varsa)
 
@@ -120,7 +132,7 @@ python $S/scripts/get_transcript.py "<link veya dosya>" --out <çalışma>/rakip
   `transkript.txt`'den kanca yapısını ve üslubu sen oku. Bunlar sesin değil **performansın** parçasıdır ve Text to Preview'u şekillendirir.
 - Rakibin cümlelerini Text to Preview'a **kopyalama**. Kendi cümlelerinle aynı üslupta yaz ve bariz benzeyen satır bırakma.
 
-## 5. Ses Profili Kartı (Türkçe, ÇOK detaylı)
+## 5. Ses Profili Kartı (rapor dilinde, ÇOK detaylı)
 
 A + B + C'yi birleştir. Çeliştikleri yerde hangisine güvendiğini yaz.
 Aşağıdaki başlıkların hepsini doldur, her satırda **ölçüm/kanıt** ve **sonuç** olsun:
@@ -144,7 +156,7 @@ Aşağıdaki başlıkların hepsini doldur, her satırda **ölçüm/kanıt** ve 
 
 ## 6. Başarı analizi: neden işe yarıyor?
 
-Bu nişte ve bu kitlede sesin **hangi özelliklerinin izlenmeyi taşıdığını** açıkla (5-8 madde, Türkçe).
+Bu nişte ve bu kitlede sesin **hangi özelliklerinin izlenmeyi taşıdığını** açıkla (5-8 madde, rapor dilinde).
 Her özelliği iki gruptan birine koy. Bu ayrım skill'in kalbi:
 
 - **KORU (işlevsel başarı özellikleri):** kitlenin beklediği ve izlenme süresini taşıyan şeyler.
@@ -178,20 +190,32 @@ Niş bazlı ipuçları: `references/kanal-tipleri.md`.
 5. **Text to Preview**: **hedef dilde**, ana dili konuşan birinin ağzından sıfırdan yazılır (çeviri değil). Hedef dilin
    dolgu sözcükleri, hitabı ve noktalaması kullanılır (`references/diller.md` bölüm 4). 750-1000 karakter, asla 500 altı
    (Japonca/Çince/Korece 250-450) (kod bloğu + karakter sayısı)
-6. **Ayarlar**: Türkçe, 2-3 satır (Guidance Scale, Loudness). Hedef lehçe kritikse Guidance %35-45
+6. **Ayarlar**: rapor dilinde, 2-3 satır (Guidance Scale, Loudness). Hedef lehçe kritikse Guidance %35-45
 7. **Varyant A** (daha sıcak, yumuşak, daha çok nefes) ve **Varyant B** (daha kuru, pürüzlü, yıpranmış). İlk satırları
    aynı hedef dil ve lehçeyle başlar. Ses tipine
    göre mantıklı değilse (örn. çocuk kanalı) varyant eksenlerini uyarla ve söyle (kod bloğu + karakter sayısı)
-8. **Seçim Kontrol Listesi**: Türkçe, en fazla 6 madde
+8. **Seçim Kontrol Listesi**: rapor dilinde, en fazla 6 madde
 
 Karakter sayılarını **tahmin etme, ölç**: metinleri geçici dosyaya yaz →
 `python $S/scripts/count_chars.py dosya1.txt dosya2.txt`. Sınır dışındaysa düzelt, tekrar ölç.
+
+### Raporu dosyaya kaydet (her zaman)
+Sohbette verdiğin raporun **tamamını** (0-8 arası her şey, kod blokları ve karakter sayılarıyla birlikte, rapor dilinde)
+bir Markdown dosyasına da yaz. Kullanıcı sonradan promptu tekrar bulabilsin.
+- Konum: `<çalışma>/rapor-<video-id>-<YYYYMMDD>.md` (video-id = YouTube kimliği veya dosya adı; birden fazla video
+  için ilkinin kimliği + `-coklu`). Aynı isim varsa sonuna `-2`, `-3` ekle, üzerine yazma.
+- `<çalışma>` geçici bir klasörse raporu kullanıcının o anki çalışma klasörüne kaydet ki silinmesin.
+- Dosyanın en üstüne bir başlık bloğu koy: tarih, rakip link(ler), hedef dil, hedef TTS.
+- Ses dosyalarını rapora gömme; sadece metin.
+- Sohbetteki raporun **en son satırında** dosyanın tam yolunu ver (komut değil, sadece yol).
+- Doğrulama (adım 9) yapıldığında sonucu ve varsa düzeltilmiş Voice Description'ı aynı dosyanın sonuna
+  "Doğrulama" başlığıyla **ekle**.
 
 ## 9. Doğrulama döngüsü (kullanıcı önizleme ürettikten sonra)
 
 Bu adım **isteğe bağlıdır** ve kullanıcı komut çalıştırmaz, her şeyi sen yaparsın.
 
-**Prompt teslim edilirken:** Raporun en sonuna komut değil, sadece şu tek cümleyi yaz (kanal diline çevir):
+**Prompt teslim edilirken:** Raporun en sonuna komut değil, sadece şu tek cümleyi yaz (rapor diline çevir):
 > "ElevenLabs'ın ürettiği önizlemeleri indirip buraya gönderirseniz, hangisinin rakibin başarılı özelliklerini
 > taşıyıp özgün kaldığını ölçerek söylerim."
 
@@ -204,7 +228,7 @@ Bu adım **isteğe bağlıdır** ve kullanıcı komut çalıştırmaz, her şeyi
    hece hızına göre düzeltir, yoksa İspanyolca önizleme Türkçe rakipten "hızlı" görünür.
    Script her önizleme için farkları, kararı (**"aynı aile, özgün"** hedef / **"çok yakın"** / **"başarı ekseni kaçtı"**)
    ve en sonda **sıralama + en iyi aday** verir.
-3. Kullanıcıya komut veya ham çıktı gösterme. Kısa Türkçe sonuç ver:
+3. Kullanıcıya komut veya ham çıktı gösterme. Rapor dilinde kısa sonuç ver:
    - Tablo: `Önizleme | Karar | Perde farkı | Tempo farkı | Not`
    - **Önerilen:** hangisi ve tek cümle neden.
    - Hiçbiri hedefte değilse, promptta değiştirilecek 1-2 kelimeyi ver (örn. tempo kaçtıysa "measured" → "unhurried, deliberate")
@@ -216,7 +240,12 @@ Bu adım **isteğe bağlıdır** ve kullanıcı komut çalıştırmaz, her şeyi
 
 ## Çıktı dili ve biçimi
 - Kopyalanacak her şey ayrı kod bloğunda ve altında karakter sayısı.
-- Analiz ve açıklamalar Türkçe, kısa ve somut. Uzun teori yok.
+- **Rapor dili = kullanıcının sana yazdığı dil.** Kullanıcı Türkçe yazdıysa rapor Türkçe, İngilizce yazdıysa İngilizce,
+  Almanca yazdıysa Almanca olur. Sadece bir link gönderdiyse ve başka hiçbir metin yoksa önceki mesajlarının dilini kullan;
+  o da yoksa Türkçe. Rapor dili **hedef dilden bağımsızdır**: `<link> Spanish` yazan Türkçe kullanıcı raporu Türkçe,
+  promptu İspanyolca alır. Bu dosyadaki Türkçe başlık ve kalıpları (Varsayımlar, Ses Profili Kartı, KORU/DEĞİŞTİR,
+  Fark Tablosu, Seçim Kontrol Listesi…) rapor diline çevirerek kullan.
+- Analiz ve açıklamalar kısa ve somut. Uzun teori yok.
 - Ölçümle desteklenmeyen kesin ifadelerden kaçın ("kesin 42 yaşında" deme, "38-46 algılanıyor" de).
 - Kullanıcıya terminal komutu gösterme veya ona komut çalıştırtma. Komutları her zaman sen çalıştır.
-- Çalışma klasörünün yolunu raporun en sonunda tek satırda belirt (önizleme karşılaştırması için orada saklanır).
+- Raporun en sonunda tek satırda kaydedilen rapor dosyasının yolunu ve çalışma klasörünü belirt (önizleme karşılaştırması için ölçümler orada saklanır).

@@ -78,5 +78,5 @@ cümle sonu davranışı, dinamik, enerji, duygu, anlatım arketipi, mikrofon ya
 - **Fark Tablosu**na bir **"Dil / lehçe"** satırı ekle (Tür: HEDEF DİL).
 - **Ayarlar**da: lehçe kritikse (örn. İspanya ile Meksika ayrımı önemliyse) Guidance Scale'i %35-45'e çıkarmayı öner.
   Hedef dil varsayılan lehçesindeyse %25-35 yeterli.
-- Analiz ve açıklamalar kullanıcının konuştuğu dilde (genelde Türkçe) kalır. Sadece kopyalanacak bloklar hedef dildedir.
+- Analiz ve açıklamalar **rapor dilinde** (kullanıcının sana yazdığı dil, bkz. SKILL.md "Çıktı dili") kalır. Sadece kopyalanacak bloklar hedef dildedir.
   Voice Description her zaman İngilizce yazılır (ElevenLabs en iyi İngilizce tarifle çalışır), ilk satırı hedef dili sabitler.

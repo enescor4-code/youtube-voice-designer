@@ -75,7 +75,7 @@ gibi yazılır: birinci şahıs, bizim nişimiz hakkında. **Rakibin metni kopya
 - Duygu, Voice Description'daki Emotion satırıyla aynı olmalı. Persona bağırmıyorsa bağırma yok.
 - Rakam, sembol, URL, marka adı yok (sayılar yazıyla).
 
-## 3. Ayarlar (Türkçe, 2-3 satır)
+## 3. Ayarlar (rapor dilinde, 2-3 satır)
 - Guidance Scale %25-40 ve nedeni (düşük değer daha doğal performans verir). Bölgesel aksan kritikse ve ilk sonuçlar
   tutmazsa %40-45'e çık.
 - Loudness varsayılan kalır. Persona çok yumuşak (meditasyon) veya çok yüksek sesliyse ayarla.
@@ -87,7 +87,7 @@ Aynı yapı ve uzunluk sınırı, aynı kişi, farklı gölge:
 - **Varyant B:** daha kuru, daha pürüzlü, daha yıpranmış.
 Genç, çocuk veya enerjik sesler için B'yi "daha kuru, daha keskin, daha hızlı" olarak uyarla ve bunu söyle.
 
-## 5. Seçim Kontrol Listesi (Türkçe, en fazla 6 madde)
+## 5. Seçim Kontrol Listesi (rapor dilinde, en fazla 6 madde)
 3 önizlemeyi değerlendirirken: rakiple aynı "iş"i yapıyor mu (tempo, enerji, otorite); yaş ve cinsiyet uyumu
 (varsa avatar görseliyle); duyulur nefes ve ağız sesleri; cümle sonları doğal düşüyor mu; spiker melodisi yok mu;
 60 saniye sonra hâlâ hoş mu. Ayrıca skill'in doğrulama adımı: `voice_analyze.py --compare`.

@@ -49,6 +49,67 @@ def runs(mask):
     return out
 
 
+def fmt_t(s):
+    return f"{int(s // 60):02d}:{int(s % 60):02d}"
+
+
+def speaker_check(snd, win=2.0, target=90.0):
+    """Çoklu konuşmacı şüphesi: 2 sn pencerelerin medyan perdesini iki kümeye ayırır.
+    Kümeler >=5 yarım ton ayrık, birbirinden net kopuk ve küçük küme >=%15 ise şüphe var.
+    Baskın konuşmacının aralıklarını (dosya zamanıyla) --segments biçiminde önerir.
+    Sınır: perdeleri birbirine yakın iki konuşmacıyı (örn. iki bas erkek) ayıramaz."""
+    p = snd.to_pitch_ac(time_step=0.01, pitch_floor=60, pitch_ceiling=600)
+    f = p.selected_array["frequency"]; t = p.xs()
+    wins = []
+    s = 0.0; dur = snd.get_total_duration()
+    while s + win <= dur:
+        sel = (t >= s) & (t < s + win) & (f > 0)
+        if sel.sum() >= 40:
+            wins.append((s, float(np.log2(np.median(f[sel])) * 12)))
+        s += win
+    res = {"suphe": False, "pencere": len(wins)}
+    if len(wins) < 10:
+        return res
+    x = np.array([w[1] for w in wins])
+    c1, c2 = np.percentile(x, 20), np.percentile(x, 80)
+    for _ in range(30):
+        lab = np.abs(x - c1) > np.abs(x - c2)
+        if lab.all() or (~lab).all():
+            return res
+        n1, n2 = x[~lab].mean(), x[lab].mean()
+        if abs(n1 - c1) < 1e-6 and abs(n2 - c2) < 1e-6:
+            break
+        c1, c2 = n1, n2
+    gap = abs(c2 - c1)
+    spread = x[~lab].std() + x[lab].std() + 1e-6
+    minor = min(lab.mean(), 1 - lab.mean())
+    dom = lab if lab.mean() >= 0.5 else ~lab
+    hz = lambda st_: round(2 ** (st_ / 12))
+    res.update({"kume_farki_st": round(float(gap), 1), "ayrisma": round(float(gap / spread), 2),
+                "baskin_oran": round(float(dom.mean()), 2),
+                "baskin_medyan_hz": hz(float(x[dom].mean())), "diger_medyan_hz": hz(float(x[~dom].mean()))})
+    # diğer küme 85 Hz altındaysa bu genelde ikinci kişi değil, vocal fry veya müzikteki bas sesidir
+    if gap >= 5 and gap / spread >= 1.6 and minor >= 0.15 and (~dom).sum() >= 4 and res["diger_medyan_hz"] >= 85:
+        res["suphe"] = True
+        runs, cur = [], None
+        for (st0, _), d in zip(wins, dom):
+            if d:
+                cur = [st0, st0 + win] if cur is None or st0 > cur[1] + 0.01 else [cur[0], st0 + win]
+            else:
+                if cur: runs.append(cur)
+                cur = None
+        if cur: runs.append(cur)
+        runs = sorted([r for r in runs if r[1] - r[0] >= 6], key=lambda r: r[0] - r[1])
+        pick, tot = [], 0.0
+        for r in runs:
+            if tot >= target: break
+            pick.append(r); tot += r[1] - r[0]
+        pick.sort()
+        res["baskin_araliklar"] = ",".join(f"{fmt_t(a)}-{fmt_t(b)}" for a, b in pick)
+        res["baskin_sure_sn"] = round(tot)
+    return res
+
+
 def analyze(path):
     snd = load(path)
     dur = snd.get_total_duration()
@@ -228,6 +289,14 @@ def analyze(path):
         "bant_payi": {k: round(v, 3) for k, v in bands.items()},
     }
     m["muzik_suphesi"] = bool(music)
+    sk = speaker_check(snd)
+    m["konusmaci_kontrolu"] = sk
+    if sk["suphe"] and music:
+        sk["not"] = "müzik varken güvenilmez; Demucs ile ayrılmış seste tekrar bak"
+    elif sk["suphe"]:
+        warn.append(f"ÇOKLU KONUŞMACI şüphesi: iki ayrı perde grubu (~{sk['baskin_medyan_hz']} Hz ve ~{sk['diger_medyan_hz']} Hz). "
+                    "Ölçüm iki sesin karışımı olabilir. full.wav üzerinde --konusmaci ile baskın sesin aralıklarını bul, "
+                    "fetch_audio --segments ile yeniden kes.")
     m["yorum"] = interpret(m)
     m["tts_sinyalleri"] = tts_signals(m)
     m["uyarilar"] = warn
@@ -364,8 +433,15 @@ def main():
     ap.add_argument("files", nargs="+")
     ap.add_argument("--json")
     ap.add_argument("--compare", help="rakip ölçüm JSON'u")
+    ap.add_argument("--konusmaci", action="store_true",
+                    help="sadece çoklu konuşmacı kontrolü (uzun dosyada da hızlı); baskın sesin aralıklarını verir")
     ap.add_argument("--diller", help="kaynak:hedef dil kodu, örn. tr:es. Tempoyu dillerin doğal hızına göre düzeltir")
     a = ap.parse_args()
+    if a.konusmaci:
+        for f in a.files:
+            r = speaker_check(load(f))
+            print(json.dumps({"dosya": f, **r}, ensure_ascii=False, indent=2))
+        return
     ms = [analyze(f) for f in a.files]
     if a.compare:
         ref = json.loads(Path(a.compare).read_text(encoding="utf-8"))

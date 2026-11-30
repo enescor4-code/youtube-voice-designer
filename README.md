@@ -83,6 +83,8 @@ Claude cannot hear an audio file directly. YouTube Voice Designer gives it three
 
 If the video has **background music**, the skill detects it automatically and (when Demucs is installed) separates the voice from the music before measuring.
 
+If the video has **more than one speaker** (podcast, interview, guest), the skill detects it, finds the parts where the main voice speaks and analyzes only that voice.
+
 The video can be in any language; the skill detects it on its own.
 
 ---
@@ -176,7 +178,9 @@ For better results:
 - If you want a deliberate difference, say so: "a bit younger", "make it a female voice", and so on.
 - After generating the previews, download them and give them to Claude. It measures them and picks the best one.
 
-> The skill's analysis notes and report are written in Turkish by default; the prompt blocks you copy into ElevenLabs are in English and the target language.
+> The report is written in the language you write to Claude in (English in, English out; Turkish in, Turkish out). The Voice Description is always in English, and the Text to Preview is in the target language.
+>
+> Every report is also saved as a Markdown file (`rapor-<video-id>-<date>.md`) in your working folder, so you can find the prompt again later.
 
 ---
 
@@ -186,6 +190,7 @@ For better results:
 youtube-voice-designer/
 ├── SKILL.md                    Workflow Claude follows
 ├── README.md                   This file
+├── LICENSE                     MIT license
 ├── install.ps1 / install.sh    Installers
 ├── scripts/
 │   ├── fetch_audio.py          Video → audio, analysis clip, automatic music separation
@@ -213,6 +218,10 @@ youtube-voice-designer/
 - The competitor's script is not copied. Only the speaking style is used as a reference.
 - If you use Gemini, the analysis clip (60-90 s of audio) is sent to Google. Without it, everything stays on your computer.
 - Use downloaded videos for analysis only and follow the platforms' terms of service.
+
+## License
+
+[MIT](LICENSE). Free to use, modify and share; keep the copyright notice.
 
 ## Troubleshooting
 
