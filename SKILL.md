@@ -1,6 +1,6 @@
 ---
 name: youtube-voice-designer
-description: YouTube Voice Designer. Rakip YouTube kanalının videosundaki sesi DİNLER ve ÖLÇER (yaş, cinsiyet, perde, tını, doku, tempo, duraklama, tonlama, aksan, enerji), başarılı özelliklerini çıkarır ve onları taşıyan ama birebir kopya olmayan, özgün bir yapay zeka ses promptu yazar (varsayılan ElevenLabs Voice Design v3; Voice Description + Text to Preview + ayarlar + 2 varyant + seçim listesi). Linkten sonra bir dil yazılırsa (örn. "<link> İspanyolca", "<link> German") prompt ve okutulacak metni o hedef dilde üretir; rakip hangi dilde olursa olsun çalışır. Sona "üret" yazılırsa (örn. "<link> Spanish üret") sesi kullanıcının ElevenLabs hesabında API ile kendisi üretir, ölçer ve en iyisini seçer; API anahtarı sohbette değil ayrı bir pencerede alınır. Kullanıcı bir rakip video linki/dosyası verip "bu sesi analiz et", "buna benzer ses", "kanalım için ses promptu", "ElevenLabs ses tasarımı", "voice design prompt", "rakibin sesi gibi ama özgün" dediğinde mutlaka kullan. Kullanıcı "skill" demese de, bir videonun anlatıcı sesine benzeyen AI ses oluşturmak istediğinde kullan. Her nişte çalışır (belgesel, true crime, finans, tarih, meditasyon, motivasyon, çocuk, teknoloji, hikâye, AI avatar konuşan kafa vb.).
+description: YouTube Voice Designer. Rakip YouTube kanalının videosundaki sesi DİNLER ve ÖLÇER (yaş, cinsiyet, perde, tını, doku, tempo, duraklama, tonlama, aksan, enerji), başarılı özelliklerini çıkarır ve onları taşıyan ama birebir kopya olmayan, özgün bir yapay zeka ses promptu yazar (varsayılan ElevenLabs Voice Design v3; Voice Description + Text to Preview + ayarlar + 2 varyant + seçim listesi). Linkten sonra bir dil yazılırsa (örn. "<link> İspanyolca", "<link> German") prompt ve okutulacak metni o hedef dilde üretir; rakip hangi dilde olursa olsun çalışır. Sona "üret" yazılırsa (örn. "<link> Spanish üret") sesi kullanıcının ElevenLabs hesabında kendisi üretir: ücretli planda API ile (ölçüp en iyisini seçer; anahtar sohbette değil ayrı bir pencerede alınır), ücretsiz planda veya anahtar yoksa tarayıcıdan Voice Design ekranını kullanarak. Kullanıcı bir rakip video linki/dosyası verip "bu sesi analiz et", "buna benzer ses", "kanalım için ses promptu", "ElevenLabs ses tasarımı", "voice design prompt", "rakibin sesi gibi ama özgün" dediğinde mutlaka kullan. Kullanıcı "skill" demese de, bir videonun anlatıcı sesine benzeyen AI ses oluşturmak istediğinde kullan. Her nişte çalışır (belgesel, true crime, finans, tarih, meditasyon, motivasyon, çocuk, teknoloji, hikâye, AI avatar konuşan kafa vb.).
 ---
 
 # YouTube Voice Designer: Rakip Ses Analizi → Özgün AI Ses Promptu
@@ -57,7 +57,8 @@ Python: Windows'ta `python` (olmazsa `py`), macOS/Linux'ta `python3`.
 5. **Bilinçli sapmalar:** "Daha genç olsun", "kadın olsun" gibi istekler varsa özgünleştirme kurallarından önce gelir.
 6. **OTOMATİK ÜRETİM ("üret"):** Kullanıcı linkten/dilden sonra **"üret"** veya herhangi bir dilde karşılığını
    ("generate", "oluştur", "genera", "erstellen", "gerar", "générer"…) yazdıysa, prompt bittikten sonra sesi ElevenLabs
-   API ile kendin üret, ölç ve seç (adım 8b). Bu kelime yoksa **asla** API çağırma, kredi harcama.
+   API ile kendin üret, ölç ve seç (adım 8b; API kullanılamıyorsa tarayıcı ile, adım 8c). Bu kelime yoksa **asla**
+   API çağırma, tarayıcıda üretim yapma, kredi harcama.
 
 Kurulum kontrolü: `python $S/scripts/check_setup.py`. Sadece **zorunlu** bir eksik varsa
 `$S/install.ps1` (Windows) veya `$S/install.sh` (macOS/Linux) çalıştırıp devam et. Opsiyoneller için hiçbir şey yapma.
@@ -221,10 +222,12 @@ kullanıcı sohbete yazsa bile kullanma** (yazdıysa: "Anahtarınız sohbet kayd
 oluşturmanızı öneririm" de ve aşağıdaki pencere yoluyla yenisini al).
 
 1. Anahtar var mı: `python $S/scripts/elevenlabs_generate.py --check` → `VAR | plan | kalan karakter` veya `YOK`.
-   **Plan `free` ise** ElevenLabs API ile ses tasarlamaya izin vermez: üretimi atla, raporu normal teslim et ve sonda
-   tek cümle yaz: "Otomatik üretim ElevenLabs'ın ücretli planlarında (Starter ve üstü) çalışır; ücretsiz planda promptu
-   Voice Design ekranına elle yapıştırabilirsiniz." Üretim sırasında `UCRETSIZ_PLAN` hatası gelirse de aynısını yap.
-2. **YOK ise** kullanıcıya tek cümle yaz: "ElevenLabs API anahtarınız için ekranda küçük bir pencere açılıyor; anahtarı
+   **Plan `free` ise** ElevenLabs API ile ses tasarlamaya izin vermez → **adım 8c (tarayıcı modu)**. Tarayıcı aracı da
+   yoksa üretimi atla, raporu normal teslim et ve sonda tek cümle yaz: "Otomatik üretim ElevenLabs'ın ücretli planlarında
+   (Starter ve üstü) API ile çalışır; ücretsiz planda promptu Voice Design ekranına elle yapıştırabilirsiniz."
+   Üretim sırasında `UCRETSIZ_PLAN` hatası gelirse de aynısını yap.
+2. **YOK ise** ve bu oturumda bir tarayıcı aracı varsa (Claude uygulamasının tarayıcı paneli `mcp__Claude_Browser__*`
+   veya Chrome eklentisi `mcp__claude-in-chrome__*`) anahtar isteme, doğrudan **adım 8c**'ye geç. Tarayıcı yoksa: kullanıcıya tek cümle yaz: "ElevenLabs API anahtarınız için ekranda küçük bir pencere açılıyor; anahtarı
    oraya yapıştırın (elevenlabs.io → Developers → API Keys → Create API Key; izinler: Voice Generation = Access, Voices = Write, User = Read; 'sk_' ile başlayan anahtar sadece oluşturulduğu an gösterilir). Anahtar sohbete yazılmaz ve sadece bu bilgisayarda saklanır."
    Sonra `python $S/scripts/set_api_key.py` çalıştır (kullanıcı pencereyi kapatana kadar bekler; zaman aşımını uzun tut,
    en az 5 dk). Çıktı sadece `KAYDEDILDI` / `GECERSIZ` / `IPTAL` olur, anahtarı hiçbir zaman göstermez.
@@ -247,6 +250,45 @@ oluşturmanızı öneririm" de ve aşağıdaki pencere yoluyla yenisini al).
    Ad: nişe uygun, gerçek kişi veya rakip adı içermeyen kısa bir ad (örn. "Calm History Narrator").
 7. Hata olursa (kredi bitti, anahtar yetkisiz, ağ yok) raporu yine eksiksiz teslim et ve hatayı tek cümleyle söyle.
 - Raporu kaydederken (rapor-….md) "Üretilen sesler" bölümünü ve dosya yollarını da ekle. Anahtarı asla rapora yazma.
+
+## 8c. Otomatik üretim: tarayıcı modu (API yoksa veya ücretsiz plandaysa)
+
+Claude, kullanıcının **kendi tarayıcısında, kendi ElevenLabs oturumuyla** Voice Design ekranını onun yerine kullanır.
+API anahtarı gerekmez, ücretsiz planda da çalışır, krediyi kullanıcının hesabından harcar. Kullanıcı "üret" diyerek
+bunu istemiştir; ayrıca onay sorma.
+
+1. Tarayıcıda `https://elevenlabs.io/app/create-voice?creationType=voiceDesign&action=create` aç (birkaç sn bekle;
+   sayfa önce boş görünebilir). Giriş sayfası gelirse kullanıcıya tek cümle: "Tarayıcıda ElevenLabs'a giriş yapın, sonra
+   'tamam' yazın." Şifre veya kod **asla** sen girme. Giriş sonrası aynı adresi tekrar aç.
+2. **Voice Design** penceresinde (sayfa düzeni değişebilir, öğeleri koordinatla değil **etiketle** bul: `find` / `read_page`):
+   - **Show Settings** kapalıysa aç.
+   - **Generate Preview Text** anahtarı açıksa **kapat**; altında **Preview Text** kutusu belirir.
+   - **Prompt** kutusuna (placeholder "e.g. old British man…") ana **Voice Description**'ı yaz.
+   - **Preview Text** kutusuna **Text to Preview**'u yaz.
+   - Guidance Scale'e dokunma (varsayılan).
+3. **Generate voice** düğmesinin yanında harcanacak kredi yazar (Text to Preview uzunluğu kadar, ~750-1000). Bas ve
+   **Voice 1 / Voice 2 / Voice 3** çıkana kadar bekle (genelde 20-40 sn; "Generating voice…" sürdükçe 10 sn'lik
+   aralıklarla tekrar bak, en fazla ~2 dk). Kredi yetersiz uyarısı çıkarsa dur ve kullanıcıya söyle.
+4. **Sınır:** Site önizlemeleri dosya olarak vermez, bu yüzden bu modda önizlemeleri **ölçemezsin** ve "en iyiyi"
+   ölçümle seçemezsin. Sayfadaki koda müdahale ederek (JavaScript, ağ trafiği, oturum çerezi/jetonu) ses çekmeye
+   **çalışma**. Bunun yerine raporun sonuna **"Üretilen sesler"** bölümü ekle:
+   - "ElevenLabs'ta 3 ses üretildi (≈N kredi). Tarayıcıdaki **Voice 1, 2, 3**'ü dinleyin."
+   - Dinlerken nelere dikkat edeceğini, Ses Profili Kartı'ndaki KORU eksenlerinden 3-4 maddelik bir kontrol listesi olarak ver
+     (örn. "cümle sonları düşüyor mu", "tempo acele etmeden ölçülü mü", "fazla tiyatral değil mi").
+   - "Beğendiğinizin numarasını yazın (örn. 'kaydet 2'), sesinizi ElevenLabs hesabınıza kaydedeyim. Hiçbiri olmadıysa
+     'yeniden' yazın, tarifi düzeltip bir kez daha üreteyim."
+   - Ölçerek seçim istenirse: önizlemeyi Voice Design'da kaydetmesi ve kütüphanedeki örnek sesini indirip göndermesi
+     gerekir; bunu sadece kullanıcı sorarsa anlat.
+5. **"kaydet N"** gelirse: tarayıcıda Voice N'yi seç, **Select voice**'a bas, açılan formda ses adına nişe uygun, gerçek kişi
+   veya rakip adı içermeyen kısa bir ad yaz (örn. "Calm History Narrator"), açıklama alanı varsa Voice Description'ın
+   ilk cümlesini yaz ve kaydet. Sonra "Ses ElevenLabs'ta 'Ad' adıyla kaydedildi" de. Ücretsiz planda özel ses sınırı
+   dolmuşsa siteye ne dediğini aynen aktar.
+6. **"yeniden"** gelirse: kullanıcının yorumuna göre tarifte 1-2 kelimeyi değiştir, aynı adımlarla **bir kez** daha üret,
+   sonra dur. Her üretim kredi harcar; kullanıcı istemeden üçüncü kez üretme.
+- Sayfa beklenmedik görünürse (düğme bulunamadı, tasarım değişti) bir kez yeniden yükle; yine olmazsa üretimi bırak,
+  raporu eksiksiz teslim et ve promptun elle yapıştırılabileceğini söyle.
+- Bu mod ElevenLabs sitesini otomatik kullanır; ElevenLabs kullanım koşulları otomatik erişimi kısıtlayabilir. Bunu
+  README belirtir, raporda tekrar etme.
 
 ## 9. Doğrulama döngüsü (kullanıcı önizleme ürettikten sonra)
 

@@ -24,7 +24,7 @@ tech, storytelling, AI avatar channels…
    /youtube-voice-designer https://youtu.be/VIDEO_ID Spanish
    ```
 4. **Copy the Voice Description and Text to Preview** it gives you into ElevenLabs Voice Design (or any other AI voice tool), see [Using the output](#using-the-output).
-5. **Or let it make the voice for you:** add `generate` (or `üret`) at the end and it creates the previews in your own ElevenLabs account, measures them and picks the best one, see [Automatic generation](#automatic-generation-with-elevenlabs-optional):
+5. **Or let it make the voice for you:** add `generate` (or `üret`) at the end and it creates the previews in your own ElevenLabs account (via the API on paid plans, or via the ElevenLabs website in Claude's browser on the free plan), see [Automatic generation](#automatic-generation-with-elevenlabs-optional):
    ```
    /youtube-voice-designer https://youtu.be/VIDEO_ID Spanish generate
    ```
@@ -165,11 +165,21 @@ Add `generate` (or `üret`, `genera`, `erstellen`…) at the end of the command:
 /youtube-voice-designer https://youtu.be/... Spanish generate
 ```
 
-The skill then writes the prompt **and** creates 3 previews in your ElevenLabs account, measures each one against the
-competitor, recommends the best one and saves the mp3 files in your working folder. Say `save` (or "save number 2")
-and it adds that voice to your ElevenLabs voice library.
+The skill then writes the prompt **and** creates 3 previews in your own ElevenLabs account. It works in one of two ways:
 
-**Your API key never goes into the chat.**
+| | **API mode** | **Browser mode** |
+|---|---|---|
+| When | You saved an API key **and** have a paid ElevenLabs plan (Starter+) | No API key, or free plan |
+| How | Calls the ElevenLabs API directly | Opens ElevenLabs Voice Design in Claude's browser (built-in browser pane or Claude in Chrome), fills in the prompt and preview text and clicks Generate for you |
+| Needs | API key (see below) | Claude with a browser tool, and you signed in to ElevenLabs in that browser |
+| Picks the best preview | ✅ downloads all 3, measures them against the competitor and recommends one | ❌ the site doesn't give the audio files, so you listen to Voice 1-3 yourself (the skill gives you a short listening checklist) |
+| Save to your library | say `save 2` | say `save 2` |
+
+Both modes spend **your ElevenLabs credits** (about one credit per preview-text character, ~750-1000 per generation).
+
+> ⚠️ Browser mode drives the ElevenLabs website automatically. ElevenLabs' terms of service may restrict automated use of their site; use it at your own risk. API mode is the officially supported way.
+
+**API mode setup. Your API key never goes into the chat.**
 1. Get a key at **elevenlabs.io → Developers → API Keys → Create API Key**. Turn on only these permissions: **Voice Generation: Access**, **Voices: Write** and **User: Read**. You can also set a credit limit. Copy the key that starts with `sk_`: it is shown only once, when the key is created.
 2. The first time you use `generate`, a small separate window opens on your screen. Paste the key there.
    The key is hidden while typing, is never shown to Claude and is stored only on your computer
@@ -178,8 +188,8 @@ and it adds that voice to your ElevenLabs voice library.
 3. To remove the key: `python scripts/set_api_key.py --remove`.
 
 Notes:
-- **Requires a paid ElevenLabs plan** (Starter or higher): ElevenLabs does not allow creating voices through the API on the free plan. On the free plan, paste the prompt into Voice Design by hand; everything else works the same.
-- Generating uses **your ElevenLabs credits**. Without the word `generate`, the skill never calls the API.
+- **API mode requires a paid ElevenLabs plan** (Starter or higher): ElevenLabs does not allow creating voices through the API on the free plan. On the free plan the skill switches to browser mode (if Claude has a browser) or you paste the prompt into Voice Design by hand.
+- Without the word `generate`, the skill never calls the API or touches the ElevenLabs website.
 - One request = 3 previews. If none is on target, the skill fixes the prompt and tries **once** more, then stops.
 - Never paste your key into the chat. If you did, delete it in ElevenLabs and create a new one.
 
