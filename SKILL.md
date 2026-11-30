@@ -221,8 +221,11 @@ kullanıcı sohbete yazsa bile kullanma** (yazdıysa: "Anahtarınız sohbet kayd
 oluşturmanızı öneririm" de ve aşağıdaki pencere yoluyla yenisini al).
 
 1. Anahtar var mı: `python $S/scripts/elevenlabs_generate.py --check` → `VAR | plan | kalan karakter` veya `YOK`.
+   **Plan `free` ise** ElevenLabs API ile ses tasarlamaya izin vermez: üretimi atla, raporu normal teslim et ve sonda
+   tek cümle yaz: "Otomatik üretim ElevenLabs'ın ücretli planlarında (Starter ve üstü) çalışır; ücretsiz planda promptu
+   Voice Design ekranına elle yapıştırabilirsiniz." Üretim sırasında `UCRETSIZ_PLAN` hatası gelirse de aynısını yap.
 2. **YOK ise** kullanıcıya tek cümle yaz: "ElevenLabs API anahtarınız için ekranda küçük bir pencere açılıyor; anahtarı
-   oraya yapıştırın (elevenlabs.io → Developers → API Keys). Anahtar sohbete yazılmaz ve sadece bu bilgisayarda saklanır."
+   oraya yapıştırın (elevenlabs.io → Developers → API Keys → Create API Key; izinler: Voice Generation = Access, Voices = Write, User = Read; 'sk_' ile başlayan anahtar sadece oluşturulduğu an gösterilir). Anahtar sohbete yazılmaz ve sadece bu bilgisayarda saklanır."
    Sonra `python $S/scripts/set_api_key.py` çalıştır (kullanıcı pencereyi kapatana kadar bekler; zaman aşımını uzun tut,
    en az 5 dk). Çıktı sadece `KAYDEDILDI` / `GECERSIZ` / `IPTAL` olur, anahtarı hiçbir zaman göstermez.
    - `KAYDEDILDI` → devam et.

@@ -86,7 +86,15 @@ def validate(key):
             json.loads(r.read().decode("utf-8"))
         return True, ""
     except urllib.error.HTTPError as e:
-        return (False, "anahtar reddedildi") if e.code in (401, 403) else (True, f"doğrulanamadı (HTTP {e.code}), yine de kaydedildi")
+        body = e.read().decode("utf-8", "replace").lower()
+        if e.code in (401, 403) and "permission" in body:
+            return True, "anahtar geçerli ama 'User: Read' izni kapalı; kalan kredi gösterilemez"
+        if "api_key_id_used_as_api_key" in body:
+            return False, ("anahtarın kimliği (ID) girildi, anahtarın kendisi değil. Gerçek anahtar 'sk_' ile başlar "
+                           "ve sadece oluşturulduğu an gösterilir; kaybolduysa ElevenLabs'ta yeni anahtar oluşturun")
+        if e.code in (400, 401, 403) and ("invalid_api_key" in body or e.code != 400):
+            return False, "anahtar reddedildi (yanlış kopyalanmış veya silinmiş olabilir)"
+        return True, f"doğrulanamadı (HTTP {e.code}), yine de kaydedildi"
     except Exception:
         return True, "internet yok, doğrulanamadı; yine de kaydedildi"
 
@@ -118,6 +126,10 @@ def main():
     key = key.strip().strip('"').strip("'")
     if len(key) < 20 or " " in key:
         print("GECERSIZ: bu bir API anahtarına benzemiyor")
+        sys.exit(3)
+    if not key.startswith("sk_"):
+        print("GECERSIZ: ElevenLabs API anahtarları 'sk_' ile başlar. Muhtemelen anahtarın kimliği (ID) kopyalandı; "
+              "anahtar sadece oluşturulduğu an gösterilir, kaybolduysa yeni anahtar oluşturun")
         sys.exit(3)
     ok, note = validate(key)
     if not ok:

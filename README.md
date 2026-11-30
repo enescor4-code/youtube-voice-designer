@@ -132,7 +132,7 @@ The video can be in any language; the skill detects it on its own.
 |---|---|---|---|
 | **Demucs** | Separates the voice from background music, which makes the measurements much more accurate | `install.ps1 -Demucs` / `install.sh --demucs` | ~0.8 GB |
 | **faster-whisper** | Transcripts for videos without subtitles and for local files | `install.ps1 -Whisper` / `install.sh --whisper` | ~0.5 GB (the model downloads on first use) |
-| **ElevenLabs API key** | Lets the skill generate the voice previews in your ElevenLabs account and pick the best one (`generate`) | `install.ps1 -ElevenLabs` / `install.sh --elevenlabs`, or just use `generate` once: a key window opens | – |
+| **ElevenLabs API key** (paid plan) | Lets the skill generate the voice previews in your ElevenLabs account and pick the best one (`generate`) | `install.ps1 -ElevenLabs` / `install.sh --elevenlabs`, or just use `generate` once: a key window opens | – |
 | **Gemini API key** | Describes the voice with an AI ear (timbre, accent, age) | Get a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and store it in the `GEMINI_API_KEY` environment variable | – |
 
 Setting the Gemini key (Windows, permanent):
@@ -170,7 +170,7 @@ competitor, recommends the best one and saves the mp3 files in your working fold
 and it adds that voice to your ElevenLabs voice library.
 
 **Your API key never goes into the chat.**
-1. Get a key at **elevenlabs.io → Developers → API Keys → Create API Key**. You can limit it to voice features and set a credit limit.
+1. Get a key at **elevenlabs.io → Developers → API Keys → Create API Key**. Turn on only these permissions: **Voice Generation: Access**, **Voices: Write** and **User: Read**. You can also set a credit limit. Copy the key that starts with `sk_`: it is shown only once, when the key is created.
 2. The first time you use `generate`, a small separate window opens on your screen. Paste the key there.
    The key is hidden while typing, is never shown to Claude and is stored only on your computer
    (`~/.config/youtube-voice-designer/keys.env`). You are not asked again.
@@ -178,6 +178,7 @@ and it adds that voice to your ElevenLabs voice library.
 3. To remove the key: `python scripts/set_api_key.py --remove`.
 
 Notes:
+- **Requires a paid ElevenLabs plan** (Starter or higher): ElevenLabs does not allow creating voices through the API on the free plan. On the free plan, paste the prompt into Voice Design by hand; everything else works the same.
 - Generating uses **your ElevenLabs credits**. Without the word `generate`, the skill never calls the API.
 - One request = 3 previews. If none is on target, the skill fixes the prompt and tries **once** more, then stops.
 - Never paste your key into the chat. If you did, delete it in ElevenLabs and create a new one.

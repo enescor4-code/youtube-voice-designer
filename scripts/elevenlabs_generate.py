@@ -54,6 +54,16 @@ def call(method, path, key, body=None, query="", retries=2):
             msg = e.read().decode("utf-8", "replace")[:600]
             if e.code == 409 and i < retries:
                 time.sleep(4); continue
+            if "feature_not_available" in msg or "paid plan" in msg.lower():
+                raise SystemExit("UCRETSIZ_PLAN: ElevenLabs API ile ses tasarlama sadece ücretli planlarda (Starter ve üstü) "
+                                 "var. Promptu ElevenLabs sitesindeki Voice Design ekranına elle yapıştırarak ücretsiz "
+                                 "planda da kullanabilirsiniz.")
+            if "api_key_id_used_as_api_key" in msg or "invalid_api_key" in msg:
+                raise SystemExit("HATA: kayıtlı anahtar geçersiz (anahtar yerine kimliği girilmiş olabilir; gerçek anahtar "
+                                 "'sk_' ile başlar). set_api_key.py ile doğru anahtarı girin.")
+            if e.code in (401, 403) and "permission" in msg.lower():
+                raise SystemExit("HATA: anahtarın bu işlem için izni yok. ElevenLabs → Developers → API Keys → anahtarı "
+                                 "düzenle: 'Voice Generation' = Access (ses tasarlama), 'Voices' = Write (sesi kaydetme) ve 'User' = Read açık olmalı. " + msg)
             if e.code in (401, 403):
                 raise SystemExit("HATA: anahtar geçersiz veya bu işlem için yetkisi yok "
                                  "(set_api_key.py ile yeni anahtar girilebilir). " + msg)
@@ -86,10 +96,17 @@ def main():
     if a.check:
         if not key:
             print("YOK"); return
-        u = call("GET", "/v1/user", key)
+        try:
+            u = call("GET", "/v1/user", key)
+        except SystemExit as ex:
+            if "izni yok" in str(ex):
+                print("VAR | plan/kredi bilgisi okunamadı ('User: Read' izni kapalı)"); return
+            raise
         s = u.get("subscription", {}) or {}
         left = (s.get("character_limit") or 0) - (s.get("character_count") or 0)
-        print(f"VAR | plan: {s.get('tier', '?')} | kalan karakter: {left}")
+        tier = s.get("tier", "?")
+        note = " | UYARI: ücretsiz planda API ile ses tasarlanamaz (ücretli plan gerekir)" if tier == "free" else ""
+        print(f"VAR | plan: {tier} | kalan karakter: {left}{note}")
         return
 
     if a.save:
